@@ -1,0 +1,1 @@
+.settings-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}.settings-layout>.panel{width:100%}.settings-layout+.panel{margin-top:20px}@media(max-width:760px){.settings-layout{gap:14px}}

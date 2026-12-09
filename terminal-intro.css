@@ -1,0 +1,24 @@
+.intro-backdrop{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(0,8,4,.78);backdrop-filter:blur(4px)}
+.intro-backdrop[hidden]{display:none}
+.intro-terminal{width:min(680px,100%);overflow:hidden;border:1px solid rgba(88,235,133,.55);border-radius:8px;background:#06140c;color:#c7f7d3;box-shadow:0 28px 90px rgba(0,0,0,.65),0 0 32px rgba(45,214,98,.16);font-family:Consolas,'Courier New',monospace}
+.intro-terminal:focus{outline:none}
+.intro-terminal-header,.intro-terminal-footer{display:flex;align-items:center;justify-content:space-between}
+.intro-terminal-header{min-height:48px;padding:0 16px;border-bottom:1px solid rgba(88,235,133,.2);background:#0a1d11}
+.intro-terminal-header>div{display:flex;align-items:center;gap:12px}
+.intro-terminal-header h2{margin:0;color:#90e8a7;font:600 11px Consolas,'Courier New',monospace;letter-spacing:.12em}
+.intro-lights{display:flex;gap:5px}
+.intro-lights i{width:8px;height:8px;border-radius:50%;background:#f16a63}
+.intro-lights i:nth-child(2){background:#e8bf4f}
+.intro-lights i:nth-child(3){background:#57ce72}
+.intro-terminal-header button{width:30px;height:30px;border-radius:4px;background:transparent;color:#9bb9a2;font-size:22px}
+.intro-terminal-header button:hover,.intro-terminal-header button:focus-visible{background:rgba(255,255,255,.1);color:#fff;outline:none}
+.intro-terminal-body{min-height:236px;padding:26px clamp(18px,5vw,36px);font-size:clamp(12px,2.1vw,14px);line-height:1.9}
+.intro-terminal-body pre{min-height:140px;margin:0;text-align:justify;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;color:#c7f7d3}
+.intro-terminal-prompt{margin:10px 0 0;color:#79d995}
+.intro-cursor{animation:intro-blink 1s steps(2,start) infinite}
+.intro-terminal-footer{padding:10px 18px;border-top:1px solid rgba(88,235,133,.2);color:#638a6c;font-size:9px;letter-spacing:.13em}
+.intro-terminal-footer span:last-child{color:#6de28a}
+.intro-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@keyframes intro-blink{to{visibility:hidden}}
+@media(max-width:480px){.intro-terminal-body{min-height:220px;padding-top:22px;padding-bottom:22px}.intro-terminal-footer{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.intro-cursor{animation:none}}

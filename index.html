@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Internal IT operations management">
+  <title>IT Management System</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="secret-fields.css">
+  <link rel="stylesheet" href="daily-accomplishments.css">
+  <link rel="stylesheet" href="login-overrides.css">
+  <link rel="stylesheet" href="adminlte-overrides.css">
+  <link rel="stylesheet" href="ui-polish.css">
+  <link rel="stylesheet" href="login-background.css">
+  <link rel="stylesheet" href="terminal-intro.css">
+  <link rel="stylesheet" href="green-theme.css">
+  <link rel="stylesheet" href="admin-tools.css">
+  <link rel="stylesheet" href="audit-activity.css">
+  <link rel="stylesheet" href="loading.css">
+  <link rel="stylesheet" href="branding.css">
+  <link rel="stylesheet" href="table-sort.css">
+  <link rel="stylesheet" href="settings-layout.css">
+  <link rel="stylesheet" href="user-menu.css">
+  <link rel="stylesheet" href="voucher-ui.css">
+  <link rel="stylesheet" href="modal-green.css">
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="permission-tools.css">
+  <link rel="stylesheet" href="excel-export.css?v=2">
+  <link rel="stylesheet" href="galaxy-theme.css">
+  <link rel="stylesheet" href="appearance.css">
+  <link rel="stylesheet" href="sidebar-collapse.css?v=3">
+  <link rel="stylesheet" href="corporate-theme.css">
+  <link rel="stylesheet" href="tickets.css">
+  <link rel="stylesheet" href="typography.css">
+  <link rel="stylesheet" href="sidebar-icons.css">
+  <link rel="stylesheet" href="corporate-contrast.css">
+  <link rel="stylesheet" href="work-log.css">
+  <link rel="stylesheet" href="monochrome-theme.css">
+</head>
+<body>
+  <div id="page-loader" class="page-loader" role="status" aria-label="Loading application"><div class="page-loader-inner"><img class="page-loader-logo" src="assets/BIT.png" alt=""><p class="page-loader-text">Loading IT Management</p><div class="page-loader-dots" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+  <section id="login-screen" class="login-screen">
+    <div class="login-panel"><div class="login-form-wrap"><div class="login-brand-logo-wrap"><img class="login-brand-logo" src="assets/IT%20Orbit.png" alt="IT Orbit logo"></div><h1 class="login-brand-title">IT Management System</h1><form id="login-form"><label>Email<input id="login-email" type="email" autocomplete="username" required placeholder=""></label><label>Password<input id="login-password" type="password" autocomplete="current-password" required placeholder=""></label><button class="button primary full" type="submit">Continue <span>→</span></button><p id="login-error" class="form-error" role="alert"></p></form></div><p class="login-footer">Authorized Only.</p></div>
+    <button class="login-cog" type="button" aria-label="About this application" aria-haspopup="dialog" aria-controls="intro-dialog" title="About this application"><img src="assets/cog.png" alt=""></button>
+    <div id="intro-dialog" class="intro-backdrop" hidden>
+      <section class="intro-terminal" role="dialog" aria-modal="true" aria-labelledby="intro-title" aria-describedby="intro-description" tabindex="-1">
+        <header class="intro-terminal-header"><div><span class="intro-lights" aria-hidden="true"><i></i><i></i><i></i></span><h2 id="intro-title">IT MANAGEMENT SYSTEM</h2></div><button id="intro-close" type="button" aria-label="Close introduction">×</button></header>
+        <p id="intro-description" class="intro-sr-only">good day! Welcome to the IT Management System. This webapp brings essential IT operations into one workspace: manage equipment and inventory, network access, CCTV, telephony, accounts, vouchers, and daily accomplishments. Authorized staff can search, update, and track records. Sign in to get started.</p>
+        <div class="intro-terminal-body" aria-hidden="true"><pre id="intro-output"></pre><p class="intro-terminal-prompt">C:\IT-MANAGEMENT&gt; <span class="intro-cursor">█</span></p></div>
+        <footer class="intro-terminal-footer"><span>INTERNAL OPERATIONS</span></footer>
+      </section>
+    </div>
+  </section>
+  <div id="app-shell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar"><div class="sidebar-brand"><img class="sidebar-logo" src="assets/BIT.png" alt="IT Management"><div><strong>IT Management</strong><span>OPERATIONS</span></div></div><nav id="main-nav" class="main-nav" aria-label="Main navigation"></nav><div class="sidebar-bottom"><div class="system-status"><span>Systems operational</span></div></div></aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+    <main class="main-content"><header class="topbar"><button id="menu-button" class="icon-button menu-button" type="button" aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="true"><svg class="sidebar-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect class="sidebar-toggle-frame" x="3.5" y="4.5" width="17" height="15" rx="2"></rect><path class="sidebar-toggle-divider" d="M9 5v14"></path><path class="sidebar-toggle-chevron" d="m15 9-3 3 3 3"></path></svg></button><div><p class="eyebrow" id="page-kicker">WORK LOG</p><h1 id="page-title">Work Log</h1></div><div class="topbar-user-wrap"><button id="user-menu" class="topbar-user" type="button" aria-expanded="false" aria-controls="user-dropdown"><img class="avatar" id="user-avatar" src="assets/Nerd.png" alt="User profile"><span><strong id="user-name">IT User</strong><span id="user-role">Viewer</span></span><b class="user-menu-caret">⌄</b></button><div id="user-dropdown" class="user-dropdown" hidden><button id="logout-button" type="button">Sign out <span>↗</span></button></div></div></header><div id="view-root" class="view-root"></div></main>
+  </div>
+  <div id="modal-root"></div>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

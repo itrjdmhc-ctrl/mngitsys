@@ -1,0 +1,50 @@
+.app-shell .nav-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  opacity: 1;
+  transition: background-color .18s ease, transform .18s ease;
+}
+
+.app-shell .nav-icon svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.app-shell .nav-item:hover .nav-icon,
+.app-shell .nav-item.active .nav-icon {
+  background: color-mix(in srgb, currentColor 17%, transparent);
+}
+
+.app-shell .nav-item:hover .nav-icon {
+  transform: scale(1.05);
+}
+
+.app-shell .nav-item:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.sidebar.collapsed .nav-icon {
+  flex-basis: 34px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .nav-icon {
+    transition: none;
+  }
+
+  .app-shell .nav-item:hover .nav-icon {
+    transform: none;
+  }
+}

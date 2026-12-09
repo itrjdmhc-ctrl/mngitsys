@@ -1,0 +1,168 @@
+body[data-appearance="corporate"] {
+  --ink: #1b3942;
+  --muted: #4b6068;
+  --line: #c0cdd1;
+  --teal: #2f6d79;
+  --admin-text: #1b3942;
+  --admin-muted: #4b6068;
+  --admin-border: #c0cdd1;
+  color: var(--ink);
+}
+
+.app-shell[data-appearance="corporate"] {
+  --ink: #1b3942;
+  --muted: #4b6068;
+  --line: #c0cdd1;
+  --app-ink: #1b3942;
+  --app-muted: #4b6068;
+  --app-green: #2f6d79;
+  --app-green-dark: #245966;
+  --app-green-soft: #e8f1f3;
+  --app-green-line: #c0cdd1;
+  --admin-text: #1b3942;
+  --admin-muted: #4b6068;
+  --admin-border: #c0cdd1;
+  background: #f3f6f7;
+  color: var(--ink);
+}
+
+.app-shell[data-appearance="corporate"] .main-content {
+  background: #f3f6f7;
+}
+
+.app-shell[data-appearance="corporate"] .sidebar {
+  background: #f3f6f7;
+  border-right-color: #c0cdd1;
+}
+
+.app-shell[data-appearance="corporate"] .sidebar-brand strong,
+.app-shell[data-appearance="corporate"] .nav-item,
+.app-shell[data-appearance="corporate"] .logout-button,
+.app-shell[data-appearance="corporate"] .view-header h2,
+.app-shell[data-appearance="corporate"] .panel-title h3,
+.app-shell[data-appearance="corporate"] .stat-card .value,
+.app-shell[data-appearance="corporate"] .data-table td,
+.app-shell[data-appearance="corporate"] .modal,
+.app-shell[data-appearance="corporate"] .modal h2,
+.app-shell[data-appearance="corporate"] .modal label {
+  color: #1b3942;
+}
+
+.app-shell[data-appearance="corporate"] .sidebar-brand span,
+.app-shell[data-appearance="corporate"] .system-status,
+.app-shell[data-appearance="corporate"] .view-header p,
+.app-shell[data-appearance="corporate"] .panel-title span,
+.app-shell[data-appearance="corporate"] .stat-card .label,
+.app-shell[data-appearance="corporate"] .stat-card .meta,
+.app-shell[data-appearance="corporate"] .muted,
+.app-shell[data-appearance="corporate"] .data-table th,
+.app-shell[data-appearance="corporate"] .modal .muted,
+.app-shell[data-appearance="corporate"] .appearance-option-copy > span {
+  color: #4b6068;
+}
+
+.app-shell[data-appearance="corporate"] .topbar,
+.app-shell[data-appearance="corporate"] .panel,
+.app-shell[data-appearance="corporate"] .stat-card,
+.app-shell[data-appearance="corporate"] .table-wrap,
+.app-shell[data-appearance="corporate"] .toolbar,
+.app-shell[data-appearance="corporate"] .subnav,
+.app-shell[data-appearance="corporate"] .modal,
+.app-shell[data-appearance="corporate"] .ticket-option-card,
+.app-shell[data-appearance="corporate"] .ticket-drawer {
+  border-color: #c0cdd1;
+  background-color: #fff;
+}
+
+.app-shell[data-appearance="corporate"] .panel,
+.app-shell[data-appearance="corporate"] .stat-card,
+.app-shell[data-appearance="corporate"] .table-wrap {
+  box-shadow: 0 2px 8px rgba(27, 57, 66, .07);
+}
+
+.app-shell[data-appearance="corporate"] .data-table th {
+  background: #edf2f4;
+}
+
+.app-shell[data-appearance="corporate"] .data-table td {
+  border-top-color: #e1e8ea;
+}
+
+.app-shell[data-appearance="corporate"] .data-table tbody tr:hover td,
+.app-shell[data-appearance="corporate"] .topbar-user:hover,
+.app-shell[data-appearance="corporate"] .topbar-user:focus-visible {
+  background: #edf4f5;
+}
+
+.app-shell[data-appearance="corporate"] input,
+.app-shell[data-appearance="corporate"] select,
+.app-shell[data-appearance="corporate"] textarea,
+body[data-appearance="corporate"] .login-panel input,
+body[data-appearance="corporate"] .modal input,
+body[data-appearance="corporate"] .modal select,
+body[data-appearance="corporate"] .modal textarea {
+  border-color: #aebfc4;
+  background-color: #fff;
+  color: #1b3942;
+}
+
+.app-shell[data-appearance="corporate"] input::placeholder,
+.app-shell[data-appearance="corporate"] textarea::placeholder,
+body[data-appearance="corporate"] .login-panel input::placeholder,
+body[data-appearance="corporate"] .modal input::placeholder,
+body[data-appearance="corporate"] .modal textarea::placeholder {
+  color: #586d74;
+  opacity: 1;
+}
+
+.app-shell[data-appearance="corporate"] input:focus,
+.app-shell[data-appearance="corporate"] select:focus,
+.app-shell[data-appearance="corporate"] textarea:focus,
+body[data-appearance="corporate"] .login-panel input:focus,
+body[data-appearance="corporate"] .modal input:focus,
+body[data-appearance="corporate"] .modal select:focus,
+body[data-appearance="corporate"] .modal textarea:focus {
+  border-color: #2f6d79;
+  box-shadow: 0 0 0 3px rgba(47, 109, 121, .18);
+}
+
+.app-shell[data-appearance="corporate"] .button.primary,
+body[data-appearance="corporate"] .login-panel .button.primary,
+body[data-appearance="corporate"] .modal .button.primary {
+  background: #2f6d79;
+  color: #fff;
+}
+
+.app-shell[data-appearance="corporate"] .button.primary:hover,
+body[data-appearance="corporate"] .login-panel .button.primary:hover,
+body[data-appearance="corporate"] .modal .button.primary:hover {
+  background: #245966;
+}
+
+.app-shell[data-appearance="corporate"] .button.secondary,
+body[data-appearance="corporate"] .modal .button.secondary {
+  border-color: #bdcdd1;
+  background: #e8f1f3;
+  color: #245966;
+}
+
+.app-shell[data-appearance="corporate"] .nav-item:hover,
+.app-shell[data-appearance="corporate"] .nav-item.active,
+.app-shell[data-appearance="corporate"] .tab.active {
+  color: #1b3942;
+}
+
+.app-shell[data-appearance="corporate"] .empty-state,
+.app-shell[data-appearance="corporate"] .empty-state strong {
+  color: #1b3942;
+}
+
+.app-shell[data-appearance="corporate"] .form-error,
+.app-shell[data-appearance="corporate"] .ticket-settings-error {
+  color: #9c3434;
+}
+
+body[data-appearance="corporate"] .toast {
+  border-color: #bdcdd1;
+  color: #1b3942;
+}

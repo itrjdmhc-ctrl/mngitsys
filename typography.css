@@ -1,0 +1,63 @@
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  line-height: 1.5;
+}
+
+.view-header > div > p:not(.eyebrow):not(.view-header-meta):not(.view-header-error) {
+  display: none;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.login-art h1,
+.login-panel h2,
+.topbar h1,
+.view-header h2,
+.panel-title h3,
+.empty-state strong,
+.stat-card .value,
+.sidebar-brand strong {
+  font-family: inherit;
+}
+
+.request-heading h1 {
+  margin: 0 0 12px;
+  color: #244854;
+  font-size: clamp(30px, 5.5vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+}
+
+.request-heading > p:last-child {
+  max-width: 62ch;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+@media (max-width: 580px) {
+  .request-heading h1 {
+    font-size: clamp(28px, 8vw, 34px);
+  }
+}

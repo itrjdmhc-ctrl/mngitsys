@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Submit an IT service work request">
+  <title>IT Service Request Work Order</title>
+  <link rel="stylesheet" href="ticket-request.css">
+  <link rel="stylesheet" href="typography.css">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+</head>
+<body>
+  <main class="request-page">
+    <header class="request-heading">
+      <h1>IT Service Request Work Order</h1>
+      <p>This is a formal request for an IT-related request or concern. Please file and specify the details needed.</p>
+    </header>
+    <form id="ticket-request-form">
+      <label class="ticket-number-field">Ticket Number
+        <input id="ticket-number" name="ticketNumber" readonly>
+      </label>
+      <label class="date-field">Date
+        <input id="request-date" name="requestDate" type="date" readonly>
+      </label>
+      <div class="request-form-grid">
+        <fieldset class="requestor-fields">
+          <legend>Requestor Name</legend>
+          <label class="visually-hidden" for="first-name">First name</label>
+          <input id="first-name" name="firstName" required maxlength="80" autocomplete="given-name" placeholder="First">
+          <label class="visually-hidden" for="last-name">Last name</label>
+          <input id="last-name" name="lastName" required maxlength="80" autocomplete="family-name" placeholder="Last">
+        </fieldset>
+        <label>Contact Number
+          <input name="contactNumber" required maxlength="30" autocomplete="tel" placeholder="Enter contact number">
+        </label>
+        <label>Department
+          <select name="department" required>
+            <option value="">Your Department / Business Unit</option>
+            <option>Administration</option>
+            <option>Finance</option>
+            <option>Human Resources</option>
+            <option>IT</option>
+            <option>Operations</option>
+            <option>Other</option>
+          </select>
+        </label>
+        <label class="email-field">Email
+          <input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
+        </label>
+        <label class="work-type-field">Type of work to be performed
+          <select name="workType" required>
+            <option value="">Select type of work</option>
+            <option>Incident</option>
+            <option>Service Request</option>
+            <option>Equipment Request</option>
+            <option>Account / Access Request</option>
+            <option>Other</option>
+          </select>
+        </label>
+        <label class="priority-field">Priority of work
+          <select name="priority" required>
+            <option value="">Select priority</option>
+            <option>Low</option>
+            <option>Normal</option>
+            <option>High</option>
+            <option>Urgent</option>
+          </select>
+        </label>
+        <label class="date-field">Date Needed
+          <input name="dateNeeded" type="date" required>
+        </label>
+        <label class="description-field">Description of work to be completed
+          <textarea name="description" maxlength="5000" rows="4" placeholder="Optional: describe the issue or work requested"></textarea>
+          <small>For incident reports, you may include details of the problem and any steps already taken.</small>
+        </label>
+        <p class="attachment-note">Attachments are not currently supported. You may include relevant details in the description.</p>
+      </div>
+      <p id="request-error" class="request-error" role="alert" hidden></p>
+      <div id="ticket-turnstile" aria-label="Human verification"></div>
+      <button class="submit-request" type="submit">Submit request</button>
+    </form>
+    <section id="request-confirmation" class="request-confirmation" aria-labelledby="confirmation-title" tabindex="-1" hidden>
+      <p class="request-kicker">IT SERVICE REQUEST</p>
+      <h1 id="confirmation-title">Forms Submitted</h1>
+      <p class="confirmation-thanks">Thank you. Your request has been submitted successfully.</p>
+      <p id="confirmation-notification-note" class="attachment-note confirmation-note" role="status" hidden>Your request was submitted, but we could not send a confirmation email.</p>
+      <section class="confirmation-details" aria-labelledby="confirmation-details-title">
+        <h2 id="confirmation-details-title">Request details</h2>
+        <dl id="confirmation-details"></dl>
+      </section>
+      <div class="confirmation-actions">
+        <button id="download-receipt" class="submit-request secondary-action" type="button">Download</button>
+        <button id="print-receipt" class="submit-request secondary-action" type="button">Print</button>
+        <button id="submit-another" class="submit-request" type="button">Submit Another form</button>
+      </div>
+    </section>
+    <footer>IT Service Work Order</footer>
+  </main>
+  <script type="module" src="ticket-request.js"></script>
+</body>
+</html>

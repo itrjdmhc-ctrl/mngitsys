@@ -1,0 +1,116 @@
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #202a30;
+  background: #f3f5f6;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; padding: 28px 18px; }
+
+.request-page {
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: clamp(24px, 5vw, 48px);
+  border: 1px solid #dfe3e5;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 12px 36px rgba(28, 48, 57, .08);
+}
+
+.request-heading { margin-bottom: 30px; }
+.request-kicker { margin: 0 0 8px; color: #397b88; font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+.request-heading h1 { margin: 0 0 8px; color: #244854; font-size: clamp(25px, 4vw, 34px); line-height: 1.15; }
+.request-heading>p:last-child { margin: 0; color: #607982; font-size: 14px; line-height: 1.55; }
+
+#ticket-request-form { display: grid; gap: 22px; margin: 0; }
+#ticket-request-form[hidden],#request-confirmation[hidden] { display: none; }
+.request-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; align-items: start; }
+#ticket-request-form label,
+.requestor-fields legend { display: grid; gap: 8px; margin: 0; color: #244854; font-size: 13px; font-weight: 700; }
+#ticket-request-form label span,
+.requestor-fields legend span { color: #dc5536; }
+#ticket-request-form input,
+#ticket-request-form select,
+#ticket-request-form textarea {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 11px 12px;
+  border: 1px solid #cbd4d8;
+  border-radius: 5px;
+  outline: 0;
+  background: #fff;
+  color: #244854;
+  font: inherit;
+  font-size: 14px;
+}
+#ticket-request-form input:focus,
+#ticket-request-form select:focus,
+#ticket-request-form textarea:focus { border-color: #397b88; box-shadow: 0 0 0 3px rgba(57, 123, 136, .14); }
+#ticket-request-form input::placeholder,
+#ticket-request-form textarea::placeholder { color: #9aa8ad; }
+#ticket-request-form input[readonly] { background: #f7f9fa; color: #607982; }
+.ticket-number-field { max-width: 350px; }
+
+.requestor-fields {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.requestor-fields legend { grid-column: 1 / -1; margin-bottom: 0; padding: 0; }
+.requestor-fields>label.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.date-field { max-width: 350px; }
+.email-field,.work-type-field { grid-column: 1; }
+.priority-field { grid-column: 2; }
+.description-field { grid-column: 1 / -1; }
+#ticket-request-form .description-field textarea { min-height: 112px; resize: vertical; }
+#ticket-request-form small { color: #607982; font-size: 12px; font-weight: 400; line-height: 1.5; }
+.attachment-note { grid-column: 1 / -1; margin: -8px 0 0; padding: 12px 14px; border-left: 3px solid #6f9da6; background: #f3f8f8; color: #526d76; font-size: 13px; line-height: 1.5; }
+.submit-request { justify-self: start; min-width: 112px; padding: 12px 20px; border: 0; border-radius: 5px; background: #397b88; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.submit-request:hover { background: #2c6570; }
+.submit-request:disabled { cursor: wait; opacity: .7; }
+.request-error { margin: 0; padding: 12px 14px; border-radius: 5px; font-size: 14px; line-height: 1.5; }
+.request-error { background: #fff0ef; color: #a23832; }
+.request-confirmation { outline: 0; }
+.request-confirmation .request-kicker { margin-bottom: 8px; }
+.request-confirmation h1 { margin: 0 0 8px; color: #244854; font-size: clamp(25px, 4vw, 34px); line-height: 1.15; }
+.confirmation-thanks { margin: 0; color: #526d76; font-size: 15px; line-height: 1.55; }
+.confirmation-note { margin: 22px 0 0; }
+.confirmation-details { margin-top: 30px; padding: 22px; border: 1px solid #dfe3e5; border-radius: 6px; background: #f9fbfb; }
+.confirmation-details h2 { margin: 0 0 16px; color: #244854; font-size: 17px; }
+#confirmation-details { display: grid; grid-template-columns: minmax(120px, .7fr) minmax(0, 2fr); gap: 12px 18px; margin: 0; }
+#confirmation-details dt { color: #607982; font-size: 13px; font-weight: 700; }
+#confirmation-details dd { min-width: 0; margin: 0; color: #244854; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
+.confirmation-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.confirmation-actions .submit-request { justify-self: auto; }
+.confirmation-actions .secondary-action { border: 1px solid #cbd4d8; background: #fff; color: #2f6d79; }
+.confirmation-actions .secondary-action:hover { background: #f0f5f6; }
+.request-page footer { margin-top: 30px; padding-top: 16px; border-top: 1px solid #dfe3e5; color: #78878d; font-size: 12px; }
+
+@media (max-width: 580px) {
+  body { padding: 12px; }
+  .request-page { padding: 22px 18px; }
+  .request-form-grid { grid-template-columns: 1fr; gap: 18px; }
+  .requestor-fields,.description-field,.attachment-note { grid-column: 1; }
+  .email-field,.work-type-field,.priority-field { grid-column: 1; }
+  .ticket-number-field,.date-field { max-width: none; }
+  #confirmation-details { grid-template-columns: 1fr; gap: 4px; }
+  #confirmation-details dd { margin-bottom: 10px; }
+  .confirmation-details { padding: 18px; }
+  .confirmation-actions { flex-direction: column; }
+  .confirmation-actions .submit-request { width: 100%; }
+}
+
+@media print {
+  body { padding: 0; background: #fff; }
+  .request-page { width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+  .confirmation-actions,.request-page footer { display: none; }
+  .confirmation-details { padding: 16px; }
+}

@@ -1,0 +1,364 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isAdmin() { return signedIn() && profile().role == 'Administrator' && profile().status == 'active'; }
+    function itStaffCan(page, action) {
+      return (page == 'dashboard' && (action == 'view' || action == 'add'))
+        || ((page == 'tasks' || page == 'ticket' || page == 'voucher')
+          && (action == 'view' || action == 'add' || action == 'edit' || action == 'delete'))
+        || ((page == 'cctv' || page == 'internet' || page == 'accounts' || page == 'telephone')
+          && action == 'view');
+    }
+    function can(page, action) {
+      return signedIn() && profile().status == 'active'
+        && (profile().role == 'Administrator'
+          || (profile().role == 'IT Staff'
+            ? itStaffCan(page, action)
+            : profile().permissions[page][action] == true));
+    }
+    function validSelfCreatedProfile(data) {
+      return data.keys().hasAll(['displayName', 'email', 'role', 'status', 'permissions', 'createdAt'])
+        && data.keys().hasOnly(['displayName', 'email', 'role', 'status', 'permissions', 'createdAt'])
+        && data.role == 'Custom'
+        && data.status == 'active'
+        && data.permissions == {
+          'dashboard': {'view': true, 'add': false, 'edit': false, 'delete': false},
+          'tasks': {'view': false, 'add': false, 'edit': false, 'delete': false},
+          'ticket': {'view': false, 'add': false, 'edit': false, 'delete': false},
+          'cctv': {'view': false, 'add': false, 'edit': false, 'delete': false},
+          'internet': {'view': false, 'add': false, 'edit': false, 'delete': false},
+          'voucher': {'view': false, 'add': false, 'edit': false, 'delete': false},
+          'accounts': {'view': false, 'add': false, 'edit': false, 'delete': false},
+          'telephone': {'view': false, 'add': false, 'edit': false, 'delete': false},
+          'inventory': {'view': false, 'add': false, 'edit': false, 'delete': false},
+          'settings': {'view': false, 'add': false, 'edit': false, 'delete': false}
+        };
+    }
+    function ticketCounterPath(dateKey) {
+      return /databases/$(database)/documents/ticketCounters/$(dateKey);
+    }
+    function ticketDocumentPath(ticketNumber) {
+      return /databases/$(database)/documents/tickets/$(ticketNumber);
+    }
+    function voucherDocumentPath(voucherId) {
+      return /databases/$(database)/documents/vouchers/$(voucherId);
+    }
+    function footageReviewDocumentPath(reviewId) {
+      return /databases/$(database)/documents/footageReviews/$(reviewId);
+    }
+    function taskDocumentPath(taskId) {
+      return /databases/$(database)/documents/tasks/$(taskId);
+    }
+    function dailyAccomplishmentDocumentPath(reportId) {
+      return /databases/$(database)/documents/dailyAccomplishments/$(reportId);
+    }
+    function validTicketVoucherLink(ticketId, data) {
+      return (!('voucherRecordId' in resource.data) && !('voucherRecordId' in data))
+        || ('voucherRecordId' in resource.data && 'voucherRecordId' in data
+          && data.voucherRecordId == resource.data.voucherRecordId)
+        || (data.status == 'Completed'
+          && data.workType == 'Internet Voucher Request'
+          && data.voucherRecordId is string
+          && existsAfter(voucherDocumentPath(data.voucherRecordId))
+          && getAfter(voucherDocumentPath(data.voucherRecordId)).data.ticketId == ticketId);
+    }
+    function validTicketVoucherDraft(voucherId, data) {
+      let ticketPath = ticketDocumentPath(data.ticketId);
+      let ticket = getAfter(ticketPath).data;
+      return data.keys().hasAll(['ticketId', 'requestDate', 'dateCreated', 'department', 'status', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy'])
+        && data.keys().hasOnly(['ticketId', 'requestDate', 'dateCreated', 'department', 'status', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy'])
+        && data.ticketId is string && data.ticketId.matches('^IT-REQ-[0-9]{12}$')
+        && existsAfter(ticketPath)
+        && ticket.status == 'Completed'
+        && ticket.workType == 'Internet Voucher Request'
+        && ticket.voucherRecordId == voucherId
+        && data.requestDate is string && data.requestDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.requestDate == ticket.requestDate
+        && data.dateCreated is string && data.dateCreated.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.department is string && data.department == ticket.department
+        && data.status == 'Details required'
+        && data.createdAt is timestamp && data.updatedAt is timestamp
+        && data.createdBy == request.auth.uid && data.updatedBy == request.auth.uid;
+    }
+    function validTicketFootageReviewLink(ticketId, data) {
+      return (!('footageReviewRecordId' in resource.data) && !('footageReviewRecordId' in data))
+        || ('footageReviewRecordId' in resource.data && 'footageReviewRecordId' in data
+          && data.footageReviewRecordId == resource.data.footageReviewRecordId)
+        || (data.status == 'Completed'
+          && data.workType in ['CCTV Copy Request', 'CCTV Review Request']
+          && data.footageReviewRecordId is string
+          && existsAfter(footageReviewDocumentPath(data.footageReviewRecordId))
+          && getAfter(footageReviewDocumentPath(data.footageReviewRecordId)).data.ticketId == ticketId);
+    }
+    function validFootageReviewRecord(data) {
+      return data.keys().hasAll(['ticketNumber', 'requestDate', 'dateCreated', 'department', 'requestor', 'workType', 'dateNeeded', 'description', 'status', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy'])
+        && data.keys().hasOnly(['ticketId', 'ticketNumber', 'requestDate', 'dateCreated', 'department', 'requestor', 'workType', 'dateNeeded', 'description', 'status', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy'])
+        && (!('ticketId' in data) || (data.ticketId is string && data.ticketId.matches('^IT-REQ-[0-9]{12}$')))
+        && data.ticketNumber is string && data.ticketNumber.matches('^IT-REQ-[0-9]{12}$')
+        && data.requestDate is string && (data.requestDate == '' || data.requestDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
+        && data.dateCreated is string && data.dateCreated.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.department is string && data.department.size() > 0 && data.department.size() <= 120
+        && data.requestor is string && data.requestor.size() > 0 && data.requestor.size() <= 161
+        && data.workType in ['CCTV Copy Request', 'CCTV Review Request']
+        && data.dateNeeded is string && data.dateNeeded.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 5000
+        && data.status in ['Pending', 'In Progress', 'Completed']
+        && data.createdAt is timestamp && data.updatedAt is timestamp
+        && data.createdBy is string && data.updatedBy is string;
+    }
+    function validTicketFootageReviewDraft(reviewId, data) {
+      let ticketPath = ticketDocumentPath(data.ticketId);
+      let ticket = getAfter(ticketPath).data;
+      return validFootageReviewRecord(data)
+        && data.keys().hasAll(['ticketId'])
+        && data.createdBy == request.auth.uid && data.updatedBy == request.auth.uid
+        && existsAfter(ticketPath)
+        && ticket.status == 'Completed'
+        && ticket.workType in ['CCTV Copy Request', 'CCTV Review Request']
+        && ticket.footageReviewRecordId == reviewId
+        && data.ticketId == ticket.ticketNumber
+        && data.ticketNumber == ticket.ticketNumber
+        && data.requestDate == (('requestDate' in ticket) ? ticket.requestDate : '')
+        && data.department == ticket.department
+        && data.requestor == ticket.firstName + ' ' + ticket.lastName
+        && data.workType == ticket.workType
+        && data.dateNeeded == ticket.dateNeeded
+        && data.description == ticket.description
+        && data.status == 'Pending';
+    }
+    function ticketFormSettingsPath() {
+      return /databases/$(database)/documents/ticketSettings/form;
+    }
+    function ticketOptionAllowed(field, value, defaults, allowExistingValue) {
+      return (exists(ticketFormSettingsPath())
+          && get(ticketFormSettingsPath()).data[field] is list
+          && value in get(ticketFormSettingsPath()).data[field])
+        || (!exists(ticketFormSettingsPath()) && value in defaults)
+        || (allowExistingValue && resource.data[field] == value);
+    }
+    function validDailyAccomplishment(data) {
+      return data.keys().hasAll(['reportDate', 'category', 'title', 'details', 'performedBy', 'createdBy', 'updatedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['reportDate', 'category', 'title', 'details', 'performedBy', 'createdBy', 'updatedBy', 'createdAt', 'updatedAt', 'taskId'])
+        && (!('taskId' in data) || (data.taskId is string && data.taskId.size() > 0 && data.taskId.size() <= 150))
+        && data.reportDate is string && data.reportDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.category is string && data.category.size() > 0 && data.category.size() <= 120
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 160
+        && data.details is string && data.details.size() > 0 && data.details.size() <= 5000
+        && data.performedBy is string && data.performedBy.size() <= 120
+        && data.createdBy is string && data.updatedBy is string
+        && data.createdAt is timestamp && data.updatedAt is timestamp;
+    }
+    function validTask(data) {
+      return data.keys().hasAll(['title', 'description', 'deadline', 'priority', 'category', 'assignee', 'createdDate', 'status', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy'])
+        && data.keys().hasOnly(['title', 'description', 'deadline', 'priority', 'category', 'assignee', 'createdDate', 'status', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy', 'workLogRecordId'])
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 160
+        && data.description is string && data.description.size() <= 5000
+        && data.deadline is string && data.deadline.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.priority in ['Low', 'Normal', 'High', 'Urgent']
+        && data.category is string && data.category.size() <= 120
+        && data.assignee is string && data.assignee.size() <= 120
+        && data.createdDate is string && data.createdDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.status in ['To Do', 'In Progress', 'Completed']
+        && data.createdAt is timestamp && data.updatedAt is timestamp
+        && data.createdBy is string && data.updatedBy is string
+        && (!('workLogRecordId' in data) || (data.workLogRecordId is string && data.workLogRecordId.size() <= 150));
+    }
+    function validTaskWorkLogLink(taskId, data) {
+      return (!('workLogRecordId' in resource.data) && !('workLogRecordId' in data))
+        || ('workLogRecordId' in resource.data && 'workLogRecordId' in data
+          && data.workLogRecordId == resource.data.workLogRecordId)
+        || ('workLogRecordId' in data
+          && existsAfter(dailyAccomplishmentDocumentPath(data.workLogRecordId))
+          && getAfter(dailyAccomplishmentDocumentPath(data.workLogRecordId)).data.taskId == taskId);
+    }
+    function validTaskWorkLogDraft(reportId, data) {
+      let taskPath = taskDocumentPath(data.taskId);
+      let task = getAfter(taskPath).data;
+      return data.keys().hasAll(['taskId'])
+        && validDailyAccomplishment(data)
+        && existsAfter(taskPath)
+        && task.workLogRecordId == reportId
+        && data.title == task.title
+        && data.category == (task.category == '' ? 'Task' : task.category)
+        && data.details == (task.description == '' ? task.title : task.description)
+        && data.performedBy == (task.assignee == '' ? 'IT team' : task.assignee)
+        && data.createdBy == request.auth.uid
+        && data.updatedBy == request.auth.uid;
+    }
+    function validDailyTaskLink(reportId, data) {
+      return (!('taskId' in resource.data) && !('taskId' in data))
+        || ('taskId' in resource.data && 'taskId' in data
+          && data.taskId == resource.data.taskId
+          && get(taskDocumentPath(data.taskId)).data.workLogRecordId == reportId);
+    }
+    function validTicket(data, allowExistingOptions) {
+      return data.keys().hasAll(['ticketNumber', 'ticketDate', 'sequence', 'sequenceCode', 'firstName', 'lastName', 'contactNumber', 'department', 'email', 'workType', 'priority', 'dateNeeded', 'description', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ticketNumber', 'ticketDate', 'sequence', 'sequenceCode', 'requestDate', 'firstName', 'lastName', 'contactNumber', 'department', 'email', 'workType', 'priority', 'dateNeeded', 'description', 'status', 'statusUpdatedAt', 'createdAt', 'updatedAt', 'assignedTo', 'internalNotes', 'voucherRecordId', 'footageReviewRecordId'])
+        && data.ticketNumber is string && data.ticketNumber.matches('^IT-REQ-[0-9]{12}$')
+        && data.ticketDate is string && data.ticketDate.matches('^[0-9]{8}$')
+        && data.sequence is int && data.sequence >= 0 && data.sequence < 10000
+        && data.sequenceCode is string && data.sequenceCode.matches('^[0-9]{4}$')
+        && int(data.sequenceCode) == data.sequence
+        && data.ticketNumber == 'IT-REQ-' + data.ticketDate + data.sequenceCode
+        && (!('requestDate' in data) || (data.requestDate is string && data.requestDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+        && data.firstName is string && data.firstName.size() > 0 && data.firstName.size() <= 80
+        && data.lastName is string && data.lastName.size() > 0 && data.lastName.size() <= 80
+        && data.contactNumber is string && data.contactNumber.size() >= 5 && data.contactNumber.size() <= 30
+        && data.department is string && data.department.size() > 0 && data.department.size() <= 120
+        && ticketOptionAllowed('departments', data.department, ['Administration', 'Finance', 'Human Resources', 'IT', 'Operations', 'Other'], allowExistingOptions)
+        && data.email is string && data.email.size() <= 254 && data.email.matches('^[^@ ]+@[^@ ]+\\.[^@ ]+$')
+        && ticketOptionAllowed('workTypes', data.workType, ['Incident', 'Service Request', 'Equipment Request', 'Account / Access Request', 'CCTV Copy Request', 'CCTV Review Request', 'Internet Voucher Request', 'Other'], allowExistingOptions)
+        && ticketOptionAllowed('priorities', data.priority, ['Low', 'Normal', 'High', 'Urgent'], allowExistingOptions)
+        && data.dateNeeded is string && data.dateNeeded.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.description is string && data.description.size() <= 5000
+        && data.status in ['Submitted', 'Reviewed', 'In Progress', 'Under Investigation', 'Forwarded to Supplier', 'Ready for Pickup', 'Completed', 'On hold', 'In Review', 'Waiting on Requestor', 'Rejected']
+        && (!('statusUpdatedAt' in data) || data.statusUpdatedAt is timestamp)
+        && data.createdAt is timestamp && data.updatedAt is timestamp
+        && (!('voucherRecordId' in data) || (data.voucherRecordId is string && data.voucherRecordId.size() <= 150))
+        && (!('footageReviewRecordId' in data) || (data.footageReviewRecordId is string && data.footageReviewRecordId.size() <= 150))
+        && (!('assignedTo' in data) || (data.assignedTo is string && data.assignedTo.size() <= 120))
+        && (!('internalNotes' in data) || (data.internalNotes is string && data.internalNotes.size() <= 2000));
+    }
+    function validPublicTicket(data) {
+      return validTicket(data, false)
+        && data.keys().hasAll(['requestDate'])
+        && data.keys().hasOnly(['ticketNumber', 'ticketDate', 'sequence', 'sequenceCode', 'requestDate', 'firstName', 'lastName', 'contactNumber', 'department', 'email', 'workType', 'priority', 'dateNeeded', 'description', 'status', 'createdAt', 'updatedAt'])
+        && data.status == 'Submitted';
+    }
+    function ticketUsesNextSequence(data) {
+      return existsAfter(ticketCounterPath(data.ticketDate))
+        && getAfter(ticketCounterPath(data.ticketDate)).data.lastNumber == data.sequence + 1
+        && getAfter(ticketCounterPath(data.ticketDate)).data.lastTicketNumber == data.ticketNumber
+        && ((!exists(ticketCounterPath(data.ticketDate)) && data.sequence == 0)
+          || (exists(ticketCounterPath(data.ticketDate)) && get(ticketCounterPath(data.ticketDate)).data.lastNumber == data.sequence));
+    }
+    match /users/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow create: if isAdmin()
+        || (signedIn() && request.auth.uid == userId && validSelfCreatedProfile(request.resource.data));
+      allow update: if isAdmin() || (request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'photoURL', 'appearance'])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['appearance'])
+          || request.resource.data.appearance in ['corporate', 'galaxy', 'night', 'monochrome']));
+      allow delete: if isAdmin();
+    }
+    match /auditLogs/{id} {
+      allow read: if isAdmin();
+      allow create: if signedIn() && profile().status == 'active';
+      allow update, delete: if isAdmin();
+    }
+    match /cctv/{id} { allow read: if can('cctv','view'); allow create: if can('cctv','add'); allow update: if can('cctv','edit'); allow delete: if can('cctv','delete'); }
+    match /cctvCameras/{id} { allow read: if can('cctv','view'); allow create: if can('cctv','add'); allow update: if can('cctv','edit'); allow delete: if can('cctv','delete'); }
+    match /footageReviews/{id} {
+      allow read: if can('cctv', 'view');
+      allow create: if (can('cctv', 'add') && validFootageReviewRecord(request.resource.data)
+          && request.resource.data.updatedBy == request.auth.uid)
+        || (can('ticket', 'edit') && validTicketFootageReviewDraft(id, request.resource.data));
+      allow update: if can('cctv', 'edit')
+        && validFootageReviewRecord(request.resource.data)
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.updatedBy == request.auth.uid
+        && ((!('ticketId' in resource.data) && !('ticketId' in request.resource.data))
+          || ('ticketId' in resource.data && 'ticketId' in request.resource.data
+            && request.resource.data.ticketId == resource.data.ticketId));
+      allow delete: if can('cctv', 'delete');
+    }
+    match /tasks/{taskId} {
+      allow read: if can('tasks', 'view');
+      allow create: if can('tasks', 'add')
+        && validTask(request.resource.data)
+        && !('workLogRecordId' in request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow update: if can('tasks', 'edit')
+        && validTask(request.resource.data)
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.createdDate == resource.data.createdDate
+        && request.resource.data.updatedBy == request.auth.uid
+        && validTaskWorkLogLink(taskId, request.resource.data);
+      allow delete: if can('tasks', 'delete');
+    }
+    match /internet/{id} { allow read: if can('internet','view'); allow create: if can('internet','add'); allow update: if can('internet','edit'); allow delete: if can('internet','delete'); }
+    match /wirelessAccessPoints/{id} { allow read: if can('internet','view'); allow create: if can('internet','add'); allow update: if can('internet','edit'); allow delete: if can('internet','delete'); }
+    match /vouchers/{id} { allow read: if can('voucher','view'); allow create: if can('voucher','add') || (can('ticket', 'edit') && validTicketVoucherDraft(id, request.resource.data)); allow update: if can('voucher','edit'); allow delete: if can('voucher','delete'); }
+    match /accounts/{id} { allow read: if can('accounts','view'); allow create: if can('accounts','add'); allow update: if can('accounts','edit'); allow delete: if can('accounts','delete'); }
+    match /telephoneSwitch/{id} { allow read: if can('telephone','view'); allow create: if can('telephone','add'); allow update: if can('telephone','edit'); allow delete: if can('telephone','delete'); }
+    match /ipPhones/{id} { allow read: if can('telephone','view'); allow create: if can('telephone','add'); allow update: if can('telephone','edit'); allow delete: if can('telephone','delete'); }
+    match /telephoneDevices/{id} { allow read: if can('telephone','view'); allow create: if can('telephone','add'); allow update: if can('telephone','edit'); allow delete: if can('telephone','delete'); }
+    match /inventory/{id} { allow read: if can('inventory','view'); allow create: if can('inventory','add'); allow update: if can('inventory','edit'); allow delete: if can('inventory','delete'); }
+    match /tickets/{ticketId} {
+      allow read: if can('ticket', 'view');
+      allow create: if ticketId == request.resource.data.ticketNumber
+        && ticketUsesNextSequence(request.resource.data)
+        && (validPublicTicket(request.resource.data)
+          || (can('ticket', 'add')
+            && !('voucherRecordId' in request.resource.data)
+            && !('footageReviewRecordId' in request.resource.data)
+            && validTicket(request.resource.data, false)));
+      allow update: if can('ticket', 'edit')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ticketNumber', 'firstName', 'lastName', 'contactNumber', 'department', 'email', 'workType', 'priority', 'dateNeeded', 'description', 'status', 'statusUpdatedAt', 'createdAt', 'updatedAt', 'assignedTo', 'internalNotes', 'voucherRecordId', 'footageReviewRecordId'])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['statusUpdatedAt'])
+          || (request.resource.data.status != resource.data.status
+            && request.resource.data.statusUpdatedAt == request.time))
+        && request.resource.data.ticketNumber == resource.data.ticketNumber
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validTicket(request.resource.data, true)
+        && validTicketVoucherLink(ticketId, request.resource.data)
+        && validTicketFootageReviewLink(ticketId, request.resource.data);
+      allow delete: if can('ticket', 'delete');
+    }
+    match /ticketSettings/{settingsId} {
+      allow get: if settingsId == 'form';
+      allow list: if false;
+      allow create, update: if settingsId == 'form' && can('ticket', 'edit')
+        && request.resource.data.keys().hasAll(['departments', 'workTypes', 'priorities', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['departments', 'workTypes', 'priorities', 'updatedAt'])
+        && request.resource.data.departments is list && request.resource.data.departments.size() > 0 && request.resource.data.departments.size() <= 50
+        && request.resource.data.workTypes is list && request.resource.data.workTypes.size() > 0 && request.resource.data.workTypes.size() <= 53
+        && 'CCTV Copy Request' in request.resource.data.workTypes
+        && 'CCTV Review Request' in request.resource.data.workTypes
+        && 'Internet Voucher Request' in request.resource.data.workTypes
+        && request.resource.data.priorities is list && request.resource.data.priorities.size() > 0 && request.resource.data.priorities.size() <= 50
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if false;
+    }
+    match /ticketCounters/{dateKey} {
+      allow get: if dateKey.matches('^[0-9]{8}$');
+      allow list: if false;
+      allow create: if dateKey.matches('^[0-9]{8}$')
+        && request.resource.data.keys().hasOnly(['lastNumber', 'lastTicketNumber'])
+        && request.resource.data.lastNumber == 1
+        && request.resource.data.lastTicketNumber is string
+        && getAfter(ticketDocumentPath(request.resource.data.lastTicketNumber)).data.ticketDate == dateKey
+        && getAfter(ticketDocumentPath(request.resource.data.lastTicketNumber)).data.sequence == 0
+        && getAfter(ticketDocumentPath(request.resource.data.lastTicketNumber)).data.sequenceCode == '0000'
+        && getAfter(ticketDocumentPath(request.resource.data.lastTicketNumber)).data.ticketNumber == request.resource.data.lastTicketNumber;
+      allow update: if dateKey.matches('^[0-9]{8}$')
+        && request.resource.data.keys().hasOnly(['lastNumber', 'lastTicketNumber'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastNumber', 'lastTicketNumber'])
+        && request.resource.data.lastNumber == resource.data.lastNumber + 1
+        && request.resource.data.lastNumber <= 10000
+        && request.resource.data.lastTicketNumber is string
+        && getAfter(ticketDocumentPath(request.resource.data.lastTicketNumber)).data.ticketDate == dateKey
+        && getAfter(ticketDocumentPath(request.resource.data.lastTicketNumber)).data.sequence == resource.data.lastNumber
+        && getAfter(ticketDocumentPath(request.resource.data.lastTicketNumber)).data.ticketNumber == request.resource.data.lastTicketNumber;
+      allow delete: if false;
+    }
+    match /dailyAccomplishments/{id} {
+      allow read: if can('dashboard', 'view');
+      allow create: if (can('dashboard', 'add') && validDailyAccomplishment(request.resource.data)
+          && !('taskId' in request.resource.data)
+          && request.resource.data.createdBy == request.auth.uid && request.resource.data.updatedBy == request.auth.uid)
+        || (can('tasks', 'edit') && validTaskWorkLogDraft(id, request.resource.data));
+      allow update: if can('dashboard', 'edit') && validDailyAccomplishment(request.resource.data)
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedBy == request.auth.uid
+        && validDailyTaskLink(id, request.resource.data);
+      allow delete: if can('dashboard', 'delete');
+    }
+  }
+}
