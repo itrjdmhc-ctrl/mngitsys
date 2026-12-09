@@ -1,0 +1,14 @@
+[
+    {
+        "merged": "C:\\Users\\IYAL\\.gradle\\daemon\\8.9\\com.itmanagement.tv.app-debug-4:\\drawable_app_icon.xml.flat",
+        "source": "C:\\Users\\IYAL\\.gradle\\daemon\\8.9\\com.itmanagement.tv.app-main-6:\\drawable\\app_icon.xml"
+    },
+    {
+        "merged": "com.itmanagement.tv.app-debug-4:/drawable_tv_banner.xml.flat",
+        "source": "com.itmanagement.tv.app-main-6:/drawable/tv_banner.xml"
+    },
+    {
+        "merged": "C:\\Users\\IYAL\\.gradle\\daemon\\8.9\\com.itmanagement.tv.app-debug-4:\\drawable_tv_banner.xml.flat",
+        "source": "C:\\Users\\IYAL\\.gradle\\daemon\\8.9\\com.itmanagement.tv.app-main-6:\\drawable\\tv_banner.xml"
+    }
+]

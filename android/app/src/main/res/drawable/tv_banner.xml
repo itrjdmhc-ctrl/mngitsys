@@ -1,0 +1,18 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <size
+                android:width="320dp"
+                android:height="180dp" />
+            <gradient
+                android:angle="0"
+                android:startColor="#101820"
+                android:endColor="#183a37" />
+        </shape>
+    </item>
+    <item
+        android:drawable="@drawable/app_icon"
+        android:gravity="center"
+        android:width="80dp"
+        android:height="80dp" />
+</layer-list>

@@ -1,0 +1,4 @@
+com.itmanagement.tv:string/app_name = 0x7f020000
+com.itmanagement.tv:drawable/tv_banner = 0x7f010001
+com.itmanagement.tv:style/AppTheme = 0x7f030000
+com.itmanagement.tv:drawable/app_icon = 0x7f010000
